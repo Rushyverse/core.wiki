@@ -98,7 +98,7 @@ You can notice several things here.
 * You can define a message serializer. When a message is received, the system will try to deserialize it using the given serializer. If the deserialization is successful, your code will be called. However, if the deserialization is not possible, the message will be skipped and doesn't throw an exception or close the subscription.
 * The [coroutine scope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) can be defined. By default, the cache client is used to subscribe, so if the client will be closed, all subscription jobs will be closed too. However, if you need to specify another [coroutine scope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/), you will be able to do it.
 
-For special usage, another subscription method is available.
+For special usage, other subscription methods are available.
 
 ```kt
 import com.github.rushyverse.core.serializer.UUIDSerializer
