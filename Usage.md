@@ -219,13 +219,30 @@ Close the client will stop all subscribe jobs and the [Thread pools](https://git
 
 After doing that, you will not be able to interact with [Redis](https://redis.io/) using the same instance of [cache client](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/CacheClient.kt).
 
-# Http client
+# HTTP client
 
-TODO
+The HTTP client used is the one from [Ktor](https://ktor.io/). There is no wrapper on top of the implementation.
+However, we're recommending to create an instance using the following declaration : 
+
+```kt
+import io.ktor.client.*
+import io.ktor.client.engine.cio.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.serialization.kotlinx.json.*
+import kotlinx.serialization.json.Json
+
+val httpClient = HttpClient(CIO) {
+   install(ContentNegotiation) {
+      json(Json { ignoreUnknownKeys = true })
+   }
+}
+```
 
 ## Usage
 
-TODO
+For personal usage of the client, you can check the official documentation of [Ktor](https://ktor.io/).
+
+In this project, the client is used within some services.
 
 # Services
 
