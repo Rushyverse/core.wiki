@@ -38,7 +38,7 @@ The client uses the `coroutineScope` for his lifecycle. So if you close it, all 
 
 ## Usage
 
-For this part, we will considhavingave a cache client instance using the previous function.
+For this part, we will coonsider having a cache client instance using the previous function.
 
 ```kt
 // In suspend function
@@ -118,6 +118,94 @@ val job: Job = cacheClient.subscribeIdentifiableMessage(
 These methods are similar to the `subscribe` method. However, they expect a specific type of message. This type is defined by the class [IdentifiableMessage](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/message/IdentifiableMessage.kt). With this class and the methods, you can listen to a message with an ID. The ID must be used for the response. Another method has been added for this system and we will see it later.
 
 #### Publish
+
+For the subscription, according to the parameters, you can define : 
+ * Which type of data should be sent
+ * The channel to which the data is sent
+
+```kt
+import com.github.rushyverse.core.serializer.UUIDSerializer
+import java.util.*
+
+cacheClient.publish(
+   channel = "channel",
+   message = UUID.randomUUID(),
+   messageSerializer = UUIDSerializer
+)
+```
+
+You don't need to serialize the data, the method will do it for you using the [Serializer](https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/serialization-guide.md) defined in the parameters.
+
+Previously, we talked about [IdentifiableMessage](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/message/IdentifiableMessage.kt). A publish method has been added to publish a message and wait for the response before continuing the code execution.
+
+```kt
+import com.github.rushyverse.core.serializer.UUIDSerializer
+import kotlinx.serialization.builtins.serializer
+import java.util.*
+import kotlin.time.Duration.Companion.minutes
+
+cacheClient.publishAndWaitResponse(
+   channelPublish = "channel",
+   channelSubscribe = "channelResponse",
+   messagePublish = UUID.randomUUID(),
+   messageSerializer = UUIDSerializer,
+   responseSerializer = String.serializer(),
+   id = "my message", // optional
+   subscribeScope = cacheClient, // optional
+   timeout = 1.minutes // optional
+) { response : String ->
+   println("Received response for my message: $response")
+}
+
+println("This line is not executed until the response is received or timeout is reached")
+```
+
+Using this method will publish a message of [IdentifiableMessage](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/message/IdentifiableMessage.kt) type (and not the message type sent in the parameters). So, for the subscription part, you should use the `subscribeIdentifiableMessage` explained previously and not the `subscribe` basic method.
+
+This publish method will suspend the current [Coroutine](https://kotlinlang.org/docs/coroutines-overview.html) until at least one of the following states occurs :
+ * The response is received
+ * The `timeout` is reached
+ * The `subscribeScope` is finished.
+
+Internally, a subscription job is created to listen to a single message, after that, it is canceled.
+
+To try this functionality, this is an example of publish and subscribe system
+
+```kt
+cacheClient.subscribeIdentifiableMessage(
+   channel = "channel",
+   messageSerializer = UUIDSerializer
+) { id: String, message: UUID ->
+   println("Received message with id[$id]: $message")
+   cacheClient.publishIdentifiableMessage(
+      channel = "channelResponse",
+      id = id,
+      message = "Hello, $message!",
+      messageSerializer = String.serializer()
+   )
+}
+
+cacheClient.publishAndWaitResponse(
+   channelPublish = "channel",
+   channelSubscribe = "channelResponse",
+   messagePublish = UUID.fromString("b4a93b09-e37c-448f-83ba-0eaf510524b5"),
+   messageSerializer = UUIDSerializer,
+   responseSerializer = String.serializer(),
+   id = "my message", // optional
+   subscribeScope = cacheClient, // optional
+   timeout = 1.minutes // optional
+) { response : String ->
+   println("Received response: $response")
+}
+```
+
+When executed, the console will print :
+```
+Received message with id[my message]: b4a93b09-e37c-448f-83ba-0eaf510524b5
+Received response: Hello, b4a93b09-e37c-448f-83ba-0eaf510524b5!
+```
+
+### Close
 
 TODO
 
