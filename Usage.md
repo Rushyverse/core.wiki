@@ -74,9 +74,9 @@ Several methods have been added to simplify the publish and the subscribe to cha
 #### Subscribe
 
 For the subscription, according to the parameters, you can define : 
- * Which type of data should be retrieved
- * The coroutine context where the subscription will be executed
- * The channels to listen
+ * Which type of data should be retrieved.
+ * The [CoroutineScope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) where the subscription will be executed.
+ * The channels to listen.
 
 The following code uses the function with the most parameters. For your need, you can check the other functions.
 
@@ -96,7 +96,7 @@ val job: Job = cacheClient.subscribe(
 You can notice several things here.
 * The method returns a [Job](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/) instance. With this instance, you will be able to cancel the subscription when you want. His lifecycle is based on the parameter `scope`.
 * You can define a message serializer. When a message is received, the system will try to deserialize it using the given serializer. If the deserialization is successful, your code will be called. However, if the deserialization is not possible, the message will be skipped and doesn't throw an exception or close the subscription.
-* The [coroutine scope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) can be defined. By default, the cache client is used to subscribe, so if the client will be closed, all subscription jobs will be closed too. However, if you need to specify another [coroutine scope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/), you will be able to do it.
+* The [CoroutineScope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/) can be defined. By default, the cache client is used to subscribe, so if the client will be closed, all subscription jobs will be closed too. However, if you need to specify another [CoroutineScope](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-coroutine-scope/), you will be able to do it.
 
 For special usage, other subscription methods are available.
 
@@ -163,13 +163,13 @@ println("This line is not executed until the response is received or timeout is 
 Using this method will publish a message of [IdentifiableMessage](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/message/IdentifiableMessage.kt) type (and not the message type sent in the parameters). So, for the subscription part, you should use the `subscribeIdentifiableMessage` explained previously and not the `subscribe` basic method.
 
 This publish method will suspend the current [Coroutine](https://kotlinlang.org/docs/coroutines-overview.html) until at least one of the following states occurs :
- * The response is received
- * The `timeout` is reached
+ * The response is received and the body function is executed.
+ * The `timeout` is reached.
  * The `subscribeScope` is finished.
 
 Internally, a subscription job is created to listen to a single message, after that, it is canceled.
 
-To try this functionality, this is an example of publish and subscribe system
+To try this functionality, this is an example of publish and subscribe system :
 
 ```kt
 cacheClient.subscribeIdentifiableMessage(
