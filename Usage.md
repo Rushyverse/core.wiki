@@ -207,7 +207,17 @@ Received response: Hello, b4a93b09-e37c-448f-83ba-0eaf510524b5!
 
 ### Close
 
-TODO
+When you stop using the client, it's important to free resources to avoid memory leaks.
+The [cache client](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/CacheClient.kt) implements `AsyncCloseable` and allows free resources using the method `closeAsync()`.
+
+```kt
+import kotlinx.coroutines.future.await
+cacheClient.closeAsync().await()
+```
+
+Close the client will stop all subscribe jobs and the [Thread pools](https://github.com/Rushyverse/core/blob/14d936dac1aa35108d4f9ed103f159fba98f20c1/src/main/kotlin/com/github/rushyverse/core/cache/RedisConnectionManager.kt).
+
+After doing that, you will not be able to interact with [Redis](https://redis.io/) using the same instance of [cache client](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/cache/CacheClient.kt).
 
 # Http client
 
