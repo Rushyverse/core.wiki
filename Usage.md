@@ -246,7 +246,20 @@ In this project, the client is used within some services.
 
 # Services
 
-TODO
+To simplify the data management between database / HTTP and cache, each data type is linked to one service.
+
+* [FriendService](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/data/Friend.kt)
+* [MojangService](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/data/Mojang.kt)
+
+## Suppliers
+
+Each service uses a strategy to know how to interact with the data.
+There are two types of suppliers to retrieve a strategy : 
+
+| Supplier | Usage |
+|----------|-------|
+| [IDatabaseEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/supplier/database/IDatabaseEntitySupplier.kt) | Use to interact with the database with the possibility to use the cache on top. |
+| [IHttpEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/supplier/http/IHttpEntitySupplier.kt)           | Use to interact with the HTTP services with the possibility to use the cache on top. |
 
 ## Cache services
 
