@@ -261,6 +261,18 @@ There are two types of suppliers to retrieve a strategy :
 | [IDatabaseEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/supplier/database/IDatabaseEntitySupplier.kt) | Use to interact with the database with the possibility to use the cache on top. |
 | [IHttpEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/supplier/http/IHttpEntitySupplier.kt)           | Use to interact with the HTTP services with the possibility to use the cache on top. |
 
+### Database supplier
+
+In [IDatabaseEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/supplier/database/IDatabaseEntitySupplier.kt), you can find several static methods to create a strategy.
+
+| Supplier | Usage |
+|----------|-------|
+| `database(...)` | Create a strategy to only _get_ and _set_ data in the database. |
+| `cache(...)` | Create a strategy to only _get_ and _set_ data in the cache. |
+| `cachingDatabase(...)` | Create a strategy to _get_ and _set_ data in the database. If the _set_ operation in the database succeeds, the data will be _set_ in the cache too. For all _get_ operations, the data will be always _set_ in it. |
+| `cacheWithDatabaseFallback(...)` | Create a strategy to _get_ the data in the cache, if it's not found, will _get_ into the database. When new data is _set_, it will only be in the database. |
+| `cacheWithCachingDatabaseFallback(...)` | Create a strategy to _get_ data from cache. If it's not found, will _get_ into the database and store the result in the cache. For all _set_ operations, the data is _set_ in the database and if succeeds, in the cache too. |
+
 ## Cache services
 
 TODO
