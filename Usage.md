@@ -61,8 +61,8 @@ After the function, the connection is automatically returned to the connection p
 If you need another type of connection (like Pub/Sub), you can get the connection manager.
 
 ```kt
-cacheClient.connectionManager.poolPubSub.acquire { connection -> 
-  // do something
+cacheClient.connectionManager.poolPubSub.acquire { connection ->
+    // do something
 }
 ```
 _Fortunately, you probably won't have to do this._
@@ -85,11 +85,11 @@ import com.github.rushyverse.core.serializer.UUIDSerializer
 import kotlinx.coroutines.Job
 
 val job: Job = cacheClient.subscribe(
-  channels = arrayOf("channel1", "channel2"), // can be just a string
-  messageSerializer = UUIDSerializer, // if not defined, use a string serializer
-  scope = cacheClient // optional
+    channels = arrayOf("channel1", "channel2"), // can be just a string
+    messageSerializer = UUIDSerializer, // if not defined, use a string serializer
+    scope = cacheClient // optional
 ) { channel: String, uuid: UUID ->
-  println("Received message from channel $channel: $uuid")
+    println("Received message from channel $channel: $uuid")
 }
 ```
 
@@ -106,12 +106,12 @@ import com.github.rushyverse.core.cache.message.subscribeIdentifiableMessage
 import kotlinx.coroutines.Job
 
 val job: Job = cacheClient.subscribeIdentifiableMessage(
-   channels = arrayOf("channel1", "channel2"),
-   messageSerializer = UUIDSerializer,
-   scope = cacheClient,
+    channels = arrayOf("channel1", "channel2"),
+    messageSerializer = UUIDSerializer,
+    scope = cacheClient,
 ) { channel: String, id: String, message: UUID ->
-   println("Received message from channel $channel with id $id: $message")
-   cacheClient.publishIdentifiableMessage("channelResponse", id, "I received your message with id: $id", String.serializer())
+    println("Received message from channel $channel with id $id: $message")
+    cacheClient.publishIdentifiableMessage("channelResponse", id, "I received your message with id: $id", String.serializer())
 }
 ```
 
@@ -128,9 +128,9 @@ import com.github.rushyverse.core.serializer.UUIDSerializer
 import java.util.*
 
 cacheClient.publish(
-   channel = "channel",
-   message = UUID.randomUUID(),
-   messageSerializer = UUIDSerializer
+    channel = "channel",
+    message = UUID.randomUUID(),
+    messageSerializer = UUIDSerializer
 )
 ```
 
@@ -145,16 +145,16 @@ import java.util.*
 import kotlin.time.Duration.Companion.minutes
 
 cacheClient.publishAndWaitResponse(
-   channelPublish = "channel",
-   channelSubscribe = "channelResponse",
-   messagePublish = UUID.randomUUID(),
-   messageSerializer = UUIDSerializer,
-   responseSerializer = String.serializer(),
-   id = "my message", // optional
-   subscribeScope = cacheClient, // optional
-   timeout = 1.minutes // optional
+    channelPublish = "channel",
+    channelSubscribe = "channelResponse",
+    messagePublish = UUID.randomUUID(),
+    messageSerializer = UUIDSerializer,
+    responseSerializer = String.serializer(),
+    id = "my message", // optional
+    subscribeScope = cacheClient, // optional
+    timeout = 1.minutes // optional
 ) { response : String ->
-   println("Received response for my message: $response")
+    println("Received response for my message: $response")
 }
 
 println("This line is not executed until the response is received or timeout is reached")
@@ -173,29 +173,29 @@ To try this functionality, this is an example of publish and subscribe system :
 
 ```kt
 cacheClient.subscribeIdentifiableMessage(
-   channel = "channel",
-   messageSerializer = UUIDSerializer
+    channel = "channel",
+    messageSerializer = UUIDSerializer
 ) { id: String, message: UUID ->
-   println("Received message with id[$id]: $message")
-   cacheClient.publishIdentifiableMessage(
-      channel = "channelResponse",
-      id = id,
-      message = "Hello, $message!",
-      messageSerializer = String.serializer()
-   )
+    println("Received message with id[$id]: $message")
+    cacheClient.publishIdentifiableMessage(
+        channel = "channelResponse",
+        id = id,
+        message = "Hello, $message!",
+        messageSerializer = String.serializer()
+    )
 }
 
 cacheClient.publishAndWaitResponse(
-   channelPublish = "channel",
-   channelSubscribe = "channelResponse",
-   messagePublish = UUID.fromString("b4a93b09-e37c-448f-83ba-0eaf510524b5"),
-   messageSerializer = UUIDSerializer,
-   responseSerializer = String.serializer(),
-   id = "my message", // optional
-   subscribeScope = cacheClient, // optional
-   timeout = 1.minutes // optional
+    channelPublish = "channel",
+    channelSubscribe = "channelResponse",
+    messagePublish = UUID.fromString("b4a93b09-e37c-448f-83ba-0eaf510524b5"),
+    messageSerializer = UUIDSerializer,
+    responseSerializer = String.serializer(),
+    id = "my message", // optional
+    subscribeScope = cacheClient, // optional
+    timeout = 1.minutes // optional
 ) { response : String ->
-   println("Received response: $response")
+    println("Received response: $response")
 }
 ```
 
@@ -232,9 +232,9 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.Json
 
 val httpClient = HttpClient(CIO) {
-   install(ContentNegotiation) {
-      json(Json { ignoreUnknownKeys = true })
-   }
+    install(ContentNegotiation) {
+        json(Json { ignoreUnknownKeys = true })
+    }
 }
 ```
 
@@ -274,13 +274,17 @@ In [IDatabaseEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/ma
 | `cacheWithDatabaseFallback(...)`        | Create a strategy to _get_ the data in the cache, if it's not found, will _get_ into the database. When new data is _set_, it will only be in the database.                                                                   |
 | `cacheWithCachingDatabaseFallback(...)` | Create a strategy to _get_ data from cache. If it's not found, will _get_ into the database and store the result in the cache. For all _set_ operations, the data is _set_ in the database and if succeeds, in the cache too. |
 
-## Cache services
+### Http supplier
 
-TODO
+In [IHttpEntitySupplier](https://github.com/Rushyverse/core/blob/main/src/main/kotlin/com/github/rushyverse/core/supplier/http/IHttpEntitySupplier.kt), you can find several static methods to create a strategy.
 
-### Usage
-
-TODO
+| Supplier                            | Usage                                                                                                                                                                                       |
+|-------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `rest(...)`                         | Create a strategy to only _get_ data from http request.                                                                                                                                     |
+| `cache(...)`                        | Create a strategy to only _get_ and _set_ data in the cache.                                                                                                                                |
+| `cachingRest(...)`                  | Create a strategy to _get_ data from http request. If the value retrieved is valid, the data will be _set_ in the cache too. For all _get_ operations, the data will be always _set_ in it. |
+| `cacheWithRestFallback(...)`        | Create a strategy to _get_ the data in the cache, if it's not found, will _get_ from http request.                                                                                          |
+| `cacheWithCachingRestFallback(...)` | Create a strategy to _get_ data from cache. If it's not found, will _get_  from http request and store the result in the cache.                                                             |
 
 ## HTTP services
 
@@ -291,7 +295,7 @@ The data retrieved can be cached, but not stored in the database.
 
 ### Usage
 
-First of all, you need to create an HTTP client and a Cache client. 
+First of all, you need to create an HTTP client and a Cache client.
 You can check the [HTTP client](#http-client) and [Cache client](#cache-client) sections to know how to do it.
 
 Then, you can create a new instance of the service :
