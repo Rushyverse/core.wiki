@@ -1,7 +1,7 @@
 You can find the artifact on [Jitpack](https://jitpack.io/#Rushyverse/core).
 Use the version you prefer by following the tutorial on jitpack and replacing `{version}` below.
 
-The newest version can be found [here ![](https://jitpack.io/v/Rushyverse/core.svg)](https://jitpack.io/#Rushyverse/api)
+The newest version can be found [here ![](https://jitpack.io/v/Rushyverse/core.svg)](https://jitpack.io/#Rushyverse/core)
 
 # Gradle (groovy)
 
